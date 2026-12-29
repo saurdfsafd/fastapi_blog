@@ -20,7 +20,7 @@ class User(Base):
         default=None,
     )
 
-    posts: Mapped[list[Post]] = relationship(back_populates="author")
+    posts: Mapped[list[Post]] = relationship(back_populates="author", cascade="all, delete-orphan") # all-> if parent is deleted then delete child, delete-orphan-> if child is removed from parent then delete child
 
     @property
     def image_path(self) -> str:
