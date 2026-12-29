@@ -1,20 +1,25 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+## database.py imports (async)
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///./blog.db" # ./-> current directory, blog.db-> file name
+SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///./blog.db" # ./-> current directory, blog.db-> file name
 
-engine = create_engine(
+engine = create_async_engine(
     SQLALCHEMY_DATABASE_URL,
     connect_args={"check_same_thread": False},
 )
 
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+AsyncSessionLocal = async_sessionmaker(
+    engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+)
 
 
 class Base(DeclarativeBase):
     pass
 
 
-def get_db(): # Dependency Injection to get a database session and it will clean up the session after the request is done
-    with SessionLocal() as db:
-        yield db # yeild is used to return a value from a generator function and pause the function's execution, allowing it to be resumed later. In this case, it returns the database session object (db) to the caller, which can then use it to interact with the database. After the caller is done using the session, the function will resume and clean up the session by closing it.
+async def get_db(): # Dependency Injection to get a database session and it will clean up the session after the request is done
+    async with AsyncSessionLocal() as session:
+        yield session # yield is used to return a value from a generator function and pause the function's execution, allowing it to be resumed later. In this case, it returns the database session object (session) to the caller, which can then use it to interact with the database. After the caller is done using the session, the function will resume and clean up the session by closing it.
