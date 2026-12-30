@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy import select
 import models
 from database import get_db,Base, engine
-from routers import users, posts
+from routers import posts, users
 
 #Base.metadata.create_all(bind=engine) # Create tables in the database if they don't exist
 
@@ -86,6 +86,24 @@ async def user_posts_page(
         "user_posts.html",
         {"posts": posts, "user": user, "title": f"{user.username}'s Posts"},
     )     
+
+## login and register template_routes
+@app.get("/login", include_in_schema=False)
+async def login_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "login.html",
+        {"title": "Login"},
+    )
+
+
+@app.get("/register", include_in_schema=False)
+async def register_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "register.html",
+        {"title": "Register"},
+    )
 
 ## StarletteHTTPException Handler
 @app.exception_handler(StarletteHTTPException)
